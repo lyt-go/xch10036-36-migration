@@ -11,7 +11,7 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
-│   ├── src/data/modules.ts              18个业务模块配置
+│   ├── src/data/modules.ts              23个业务模块配置
 │   ├── src/api/              统一请求封装
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
@@ -70,6 +70,18 @@ npm run dev
 | 裂缝监测 | `crack_monitor` | 裂缝记录 | 记录编号、对应桥梁、裂缝位置 |
 | AI模型配置 | `ai_model_config` | 模型配置 | 模型编号、模型名称、预测目标 |
 | 报告生成 | `report_generate` | 评估报告 | 报告编号、对应桥梁、报告类型 |
+| 报告证据 | `report_evidence` | 证据记录 | 证据编号、报告编号、来源编号、取值状态 |
+| 证据附件 | `evidence_attachment` | 证据附件 | 附件编号、预测编号、模型轮次、签认状态 |
+| 报告归档 | `report_archive` | 归档办件 | 归档号、报告编号、封存回执、回执状态 |
+
+## 报告归档与证据
+
+- 评估报告发布时只留下预测和监测的关联编号（跨模块引用），同时把温度与预测概率原值留存为`新-发布`证据，并自动登记归档办件。
+- 归档员`领取复核`旧报告时，存量引用迁移成`旧-迁移`证据；温度与预测概率没有已保存数值时显示`缺证`，旧单的来源号与当时结论继续可查。
+- `提交补证`（带 `operator`/`params`）补齐缺证原值：预测证据须找到单独保存且同轮可信的附件佐证；新报告独立，不能拿它发布时的当前温度补旧报告。
+- 核对同轮可信附件后，从损伤预测的`确认附件`入口由分析员确认附件确属本次预测和模型轮次；未确认的附件只能查来源，不能作为工程证据。
+- 审核人`签认附件`后签认结果落到归档清单；归档列表没接到更新回执时，`完成归档`按实际生效的确认用原归档号办结，网络重试只查原办件。
+- 查询接口：`/api/archive/report/{报告编号}/evidence`、`/api/archive/case/{归档号}`、`/api/archive/receipt/{封存回执}`（接续未办完材料）、`/api/archive/predict/{预测编号}/confirmation`。
 
 ## 约定
 

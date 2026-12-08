@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 from app.services.base import BaseModuleService
-from app.services.domain import on_report_published
+from app.services.domain import on_report_published, snapshot_publish_evidence
+from app.store import store
 
 
 class ReportGenerateService(BaseModuleService):
@@ -19,3 +20,13 @@ class ReportGenerateService(BaseModuleService):
     def _post_action(self, entry, action):
         if action == "审核发布":
             on_report_published(entry)
+
+    def run_action(self, entry_id, action, operator=None, params=None):
+        # 只有真正从待审核转为已发布时才留存新-发布证据；
+        # 已发布的旧报告重复发布只留关联编号，不覆盖存量证据。
+        entry = store.find(self.MODULE, entry_id)
+        prev_status = entry.get("status") if entry else None
+        result, message = super().run_action(entry_id, action, operator=operator, params=params)
+        if result is not None and action == "审核发布" and prev_status != "已发布":
+            snapshot_publish_evidence(result)
+        return result, message

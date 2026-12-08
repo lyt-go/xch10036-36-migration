@@ -22,6 +22,9 @@ from app.services.expansion_joint import ExpansionJointService
 from app.services.crack_monitor import CrackMonitorService
 from app.services.ai_model_config import AiModelConfigService
 from app.services.report_generate import ReportGenerateService
+from app.services.report_evidence import ReportEvidenceService
+from app.services.evidence_attachment import EvidenceAttachmentService
+from app.services.report_archive import ReportArchiveService
 
 SERVICES: dict[str, BaseModuleService] = {
     "bridge_register": BridgeRegisterService(),
@@ -44,6 +47,9 @@ SERVICES: dict[str, BaseModuleService] = {
     "crack_monitor": CrackMonitorService(),
     "ai_model_config": AiModelConfigService(),
     "report_generate": ReportGenerateService(),
+    "report_evidence": ReportEvidenceService(),
+    "evidence_attachment": EvidenceAttachmentService(),
+    "report_archive": ReportArchiveService(),
 }
 
 

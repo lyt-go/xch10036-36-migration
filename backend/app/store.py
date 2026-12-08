@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import sqlite3
 
-from app.seed import SEED_ROWS
+from app.seed import SEED_CROSS_REFS, SEED_ROWS
 
 
 class Store:
@@ -33,6 +33,10 @@ class Store:
                     (name, json.dumps(rows, ensure_ascii=False))
                     for name, rows in SEED_ROWS.items()
                 ],
+            )
+            db.executemany(
+                "INSERT OR IGNORE INTO cross_refs VALUES (?,?,?,?,?)",
+                SEED_CROSS_REFS,
             )
 
     def connect(self):
@@ -170,6 +174,9 @@ class Store:
             "crack_monitor": "记录编号",
             "ai_model_config": "模型名称",
             "report_generate": "报告编号",
+            "report_evidence": "证据编号",
+            "evidence_attachment": "附件编号",
+            "report_archive": "归档号",
         }
         field = title_fields.get(module)
         if field:

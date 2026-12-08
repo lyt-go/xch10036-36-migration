@@ -39,6 +39,9 @@ from app.services.wind_monitor import WindMonitorService
 from app.services.expansion_joint import ExpansionJointService
 from app.services.crack_monitor import CrackMonitorService
 from app.services.ai_model_config import AiModelConfigService
+from app.services.report_evidence import ReportEvidenceService
+from app.services.evidence_attachment import EvidenceAttachmentService
+from app.services.report_archive import ReportArchiveService
 
 
 # ===== 跨模块数据流断言 =====
@@ -319,16 +322,16 @@ class TestStoreOperations:
     """测试 Store 的基础 CRUD 和跨模块数据操作。"""
 
     def test_module_names(self):
-        """应该有 20 个模块。"""
+        """应该有 23 个模块。"""
         names = store.module_names()
-        assert len(names) == 20, f"预期 20 个模块, got {len(names)}"
+        assert len(names) == 23, f"预期 23 个模块, got {len(names)}"
 
     def test_overview(self):
         """运营概览应有正确的统计。"""
         overview = store.overview()
         assert "cards" in overview
         assert "modules" in overview
-        assert len(overview["modules"]) == 20
+        assert len(overview["modules"]) == 23
 
     def test_cross_ref_creation_and_query(self):
         """跨模块引用添加和查询。"""
@@ -382,6 +385,9 @@ class TestDomainServiceIntegrity:
         ("crack_monitor", CrackMonitorService, "已测量"),
         ("ai_model_config", AiModelConfigService, "待训练"),
         ("report_generate", ReportGenerateService, "编制中"),
+        ("report_evidence", ReportEvidenceService, "待确认"),
+        ("evidence_attachment", EvidenceAttachmentService, "待核对"),
+        ("report_archive", ReportArchiveService, "待领取"),
     ]
 
     @pytest.mark.parametrize("module_key,svc_cls,default_status", ALL_SERVICES)
